@@ -6,6 +6,7 @@
 //   1 = Waveshare ESP32-S3-Touch-AMOLED-1.75C (aluminium case, no microSD, 32 MB flash)
 //       Experimental community support. Build with -DBOARD_AMOLED_175C=1 and the
 //       partition table in boards/175c/partitions.csv (tools/build_175c.sh does both).
+//   (Waveshare AMOLED-2.06: -DBOARD_AMOLED_206=1, pins in pin_config.h)
 //   (Guition 4848S040: ver mas abajo, se elige con -DBOARD_GUITION_4848S040)
 //   (SpotPear 1.28" AI Ball: ver mas abajo, se elige con -DBOARD_SPOTPEAR_BALL128)
 //
@@ -13,6 +14,12 @@
 // original 1.75 and is unchanged by the 1.75C code, which is all behind this flag.
 #ifndef BOARD_AMOLED_175C
 #define BOARD_AMOLED_175C 0
+#endif
+
+// Waveshare ESP32-S3-Touch-AMOLED-2.06 (410x502 CO5300, FT3168 touch), experimental.
+// The 466 layout is drawn into a 410x466 canvas centered vertically on the panel.
+#ifndef BOARD_AMOLED_206
+#define BOARD_AMOLED_206 0
 #endif
 
 // Guition / Sunton ESP32-S3-4848S040 (ST7701S RGB 480x480 + GT911, sin PMU/RTC/audio):
@@ -181,6 +188,9 @@
 #endif
 
 // panel redondo (AMOLED 466) o cuadrado; la placa puede redefinirlo
+#if BOARD_AMOLED_206
+#define PANEL_ROUND 0  // rectangular panel with rounded corners
+#endif
 #ifndef PANEL_ROUND
 #define PANEL_ROUND 1
 #endif

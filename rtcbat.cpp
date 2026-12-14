@@ -108,6 +108,15 @@ bool batBegin() {
   pmu.enableBattVoltageMeasure();
   pmu.enableBattDetection();  // como el ejemplo de Waveshare: si queda apagada, isBatteryConnect() es falso y no hay icono
   pmu.setSysPowerDownVoltage(BAT_HW_CUTOFF_MV);  // respaldo: el PMU corta solo si el firmware no llega a tiempo
+#if BOARD_AMOLED_206
+  // Charger policy of the Waveshare factory firmware (system_status.cpp), at half its current.
+  // TS goes to an on-board 10K thermistor (RP2), not to a battery NTC.
+  pmu.disableTSPinMeasure();
+  pmu.setPrechargeCurr(XPOWERS_AXP2101_PRECHARGE_50MA);
+  pmu.setChargerConstantCurr(XPOWERS_AXP2101_CHG_CUR_200MA);  // 0.5C for the 400 mAh cell
+  pmu.setChargerTerminationCurr(XPOWERS_AXP2101_CHG_ITERM_25MA);
+  pmu.setChargeTargetVoltage(XPOWERS_AXP2101_CHG_VOL_4V2);
+#endif
   return true;
 }
 
@@ -125,6 +134,14 @@ void pmuEnablePanel() {
 #if BOARD_AMOLED_175C
   // Panel on VCC3V3 (DCDC1). Leave the AXP LDO voltages at board defaults.
   (void)0;
+#elif BOARD_AMOLED_206
+  // Panel VCI/VDDIO are on VCC3V3 (DCDC1). BLDO1 is a 1.2 V rail on this board.
+  // AXP registers survive an ESP32 reset, so a previous firmware may have
+  // switched these rails off. Both values match the schematic rail table.
+  pmu.setALDO2Voltage(3300);  // panel DSI_PWR_EN pull-up (R10)
+  pmu.enableALDO2();
+  pmu.setALDO1Voltage(3300);  // A3V3: codec analog supply
+  pmu.enableALDO1();
 #else
   pmu.setBLDO1Voltage(3300);   // OLED VDD
   pmu.enableBLDO1();

@@ -6,6 +6,8 @@
 // 1.75C: official pin_config.h + schematic in
 //   github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.75C
 //   (examples/arduino/libraries/board_config/pin_config.h)
+// 2.06: GPIO table on page 1 of the official schematic in
+//   github.com/waveshareteam/ESP32-S3-Touch-AMOLED-2.06 (hardware/schematic/)
 
 #include "board.h"  // eleccion de placa (flags) y pines/capacidades de la Guition
 
@@ -13,6 +15,41 @@
 
 #define XPOWERS_CHIP_AXP2101
 
+#if BOARD_AMOLED_206
+// 410x502 CO5300 over QSPI, FT3168 over I2C, ES8311 + amp, AXP2101, PCF85063
+#define LCD_SDIO0 4
+#define LCD_SDIO1 5
+#define LCD_SDIO2 6
+#define LCD_SDIO3 7
+#define LCD_SCLK  11
+#define LCD_CS    12
+#define LCD_RESET 8
+// UI canvas: the 466-row layout, flushed PANEL_OFFSET_Y rows down the panel
+#define LCD_WIDTH  410
+#define LCD_HEIGHT 466
+#define PANEL_WIDTH  410
+#define PANEL_HEIGHT 502
+#define PANEL_OFFSET_Y ((PANEL_HEIGHT - LCD_HEIGHT) / 2)
+#define PANEL_COL_OFFSET 22  // CO5300 column gap (factory BSP: esp_lcd_panel_set_gap 0x16)
+
+#define IIC_SDA 15
+#define IIC_SCL 14
+#define TP_INT   38
+#define TP_RESET 9
+
+#define I2S_MCK_IO 16
+#define I2S_BCK_IO 41
+#define I2S_WS_IO  45
+#define I2S_DO_IO  40  // ES8311 DSDIN
+#define I2S_DI_IO  42  // ES8311 ASDOUT
+#define PA         46
+
+#define SDMMC_CLK  2
+#define SDMMC_CMD  1
+#define SDMMC_DATA 3
+#define SDMMC_CS   17
+#define BOARD_NAME "ESP32-S3-Touch-AMOLED-2.06"
+#else
 // Shared: 466x466 CO5300 over QSPI, CST9217 over I2C, ES8311 + amp, AXP2101
 #define LCD_SDIO0 4
 #define LCD_SDIO1 5
@@ -57,13 +94,18 @@
   #define SDMMC_CS   41
   #define BOARD_NAME "ESP32-S3-Touch-AMOLED-1.75"
 #endif
+#endif  // BOARD_AMOLED_206
 
 // Frecuencia de gfx->begin(): QSPI a 80MHz (el flush del framebuffer es el
 // cuello de botella del fps; a 40MHz ~56ms por frame).
 #define DISPLAY_BEGIN_HZ 80000000
 
+#if BOARD_AMOLED_206
+#define TOUCH_ADDR 0x38  // FT3168
+#else
 // Tactil CST9217
 #define TOUCH_ADDR 0x5A
+#endif
 #define TOUCH_POLLING 0  // tiene linea INT: lecturas a puerta por ISR
 
 // Capacidades de la placa: el firmware degrada lo que valga 0.

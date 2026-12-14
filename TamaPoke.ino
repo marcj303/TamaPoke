@@ -13,6 +13,8 @@
 //                (tools/build_175c.sh). See PORTING.md and board.h.
 // SpotPear 1.28 AI Ball: same as the original 1.75 + -DBOARD_SPOTPEAR_BALL128
 //                (experimental; 480 canvas shrunk 2:1 to the 240 panel). See board.h.
+// AMOLED-2.06:   same as the original 1.75 + -DBOARD_AMOLED_206=1
+//                (experimental; 410x466 canvas centered on the 410x502 panel).
 //
 // Los sprites y la tabla de especies se generan con tools/sprites.py (emit).
 
@@ -22,6 +24,8 @@
 #include "pin_config.h"  // pines + capacidades de placa (pin_config.h / board.h); antes que el driver de tactil
 #if TOUCH_POLLING
 #include "TouchDrvGT911.hpp"
+#elif BOARD_AMOLED_206
+#include "TouchDrvFT3168.hpp"
 #else
 #include "TouchDrvCSTXXX.hpp"
 #endif
@@ -136,18 +140,29 @@ public:
 #else
 Arduino_DataBus *bus = new Arduino_ESP32QSPI(
   LCD_CS, LCD_SCLK, LCD_SDIO0, LCD_SDIO1, LCD_SDIO2, LCD_SDIO3);
+#if BOARD_AMOLED_206
+Arduino_CO5300 *panel = new Arduino_CO5300(
+  bus, LCD_RESET, 0 /*rotation*/, PANEL_WIDTH, PANEL_HEIGHT, PANEL_COL_OFFSET, 0, 0, 0);
+#else
 Arduino_CO5300 *panel = new Arduino_CO5300(
   bus, LCD_RESET, 0 /*rotation*/, LCD_WIDTH, LCD_HEIGHT, 6, 0, 0, 0);
+#endif
 void displaySetBrightness(uint8_t v) { panel->setBrightness(v); }
 #endif
 // Framebuffer completo en PSRAM: dibujamos todo y hacemos flush() (sin parpadeo)
 #ifndef CANVAS_CLASS
 #define CANVAS_CLASS Arduino_Canvas
 #endif
-Arduino_Canvas *gfx = new CANVAS_CLASS(LCD_WIDTH, LCD_HEIGHT, panel);
+// Panel row of the canvas top edge. Non-zero when the panel is taller than the UI.
+#ifndef PANEL_OFFSET_Y
+#define PANEL_OFFSET_Y 0
+#endif
+Arduino_Canvas *gfx = new CANVAS_CLASS(LCD_WIDTH, LCD_HEIGHT, panel, 0, PANEL_OFFSET_Y);
 
 #if TOUCH_POLLING
 TouchDrvGT911 touch;
+#elif BOARD_AMOLED_206
+TouchDrvFT3168 touch;
 #elif defined(BOARD_SPOTPEAR_BALL128)
 TouchDrvCST816 touch;
 #else
@@ -626,6 +641,10 @@ void setup() {
   // el cuello de botella del fps (~56ms a 40MHz). El panel RGB usa el
   // prefer_speed del rgbpanel (RGB_PCLK_HZ). Si mostrara basura, bajarlo.
   if (!gfx->begin(DISPLAY_BEGIN_HZ)) Serial.println("gfx->begin() fallo");
+#if BOARD_AMOLED_206
+  // The canvas never writes the rows above and below it. Panel RAM holds noise after power-on.
+  panel->fillScreen(0x0000);
+#endif
   {  // nivel de brillo guardado (ajustes)
     Preferences p;
     p.begin("tamapoke", true);
@@ -658,6 +677,14 @@ void setup() {
 #if defined(BOARD_SPOTPEAR_BALL128)
   if (!touchOk) Serial.println("CST816 no detectado");
   // CST816 reports panel pixels (0..239); handleTouch() scales them to the 480 canvas
+  touch.setMaxCoordinates(PANEL_WIDTH, PANEL_HEIGHT);
+  touch.setMirrorXY(false, false);
+  touch.setSwapXY(false);
+#elif BOARD_AMOLED_206
+  if (!touchOk) Serial.println("FT3168 no detectado");
+  else Serial.printf("FT3168 id 0x%02X\n", touch.getDeviceId());
+  // FT3168 reports panel pixels. handleTouch() moves them to the canvas.
+  // No mirror or swap, as in the factory BSP.
   touch.setMaxCoordinates(PANEL_WIDTH, PANEL_HEIGHT);
   touch.setMirrorXY(false, false);
   touch.setSwapXY(false);
@@ -1237,6 +1264,10 @@ void handleTouch() {
   // panel pixel (0..239, edge reads clamped) -> 480 canvas the UI is laid out in
   x = constrain(x, 0, PANEL_WIDTH - 1) * 2;
   y = constrain(y, 0, PANEL_HEIGHT - 1) * 2;
+#elif BOARD_AMOLED_206
+  // panel pixel -> canvas; touches on the strips above and below clamp to its edge
+  x = constrain(x, 0, LCD_WIDTH - 1);
+  y = constrain(y - PANEL_OFFSET_Y, 0, LCD_HEIGHT - 1);
 #endif
 #if BOARD_AMOLED_175C
   if (touchNeedsRelease) {
