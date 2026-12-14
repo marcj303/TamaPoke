@@ -1103,6 +1103,20 @@ void handleSerial() {
                   trainingCapture.tracing() ? "ON" : "OFF", (unsigned long)trainingCapture.traceDropped());
     Serial.println("DONE");
 #endif
+  } else if (line == "SHOT") {
+    // Canvas dump: "SHOT <w> <h>", then w*h little-endian RGB565 pixels, then "DONE".
+    const uint16_t *fb = gfx->getFramebuffer();
+    if (!fb) {
+      Serial.println("ERR no framebuffer");
+    } else {
+      Serial.printf("SHOT %d %d\n", gfx->width(), gfx->height());
+      Serial.setTxTimeoutMs(1000);  // timeout 0 drops whatever overflows the TX buffer
+      Serial.write((const uint8_t *)fb, (size_t)gfx->width() * gfx->height() * 2);
+      Serial.flush();
+      Serial.setTxTimeoutMs(0);
+      Serial.println();
+    }
+    Serial.println("DONE");
   } else if (line == "HEALTH") {
     Serial.printf("up=%lus heap=%u min=%u sd=%d mon=%d\n",
                   (unsigned long)(millis() / 1000), ESP.getFreeHeap(),
