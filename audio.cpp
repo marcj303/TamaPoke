@@ -18,11 +18,16 @@
 #define ES8311_ADDR 0x18
 #define SAMPLE_RATE 16000
 
+// Volume level (audio.h) until the user picks one in settings. The board can redefine it.
+#ifndef VOL_DEFAULT
+#define VOL_DEFAULT 0
+#endif
+
 static I2SClass i2s;
 static bool gReady = false;
 static bool gOn = true;
 static bool gSleeping = false;
-static uint8_t gVol = 0;           // nivel de volumen (audio.h): 0 alto, 1 medio, 2 bajo
+static uint8_t gVol = VOL_DEFAULT;  // nivel de volumen (audio.h): 0 alto, 1 medio, 2 bajo
 static bool gIdle = false;          // sin interaccion reciente (ver power.h): el amplificador consume en reposo
 static uint32_t gAmpHoldUntil = 0;  // un efecto pedido en reposo mantiene el amplificador encendido hasta aqui
 static bool gAmpHold = false;       // (indicador aparte: asi la comparacion no falla al dar la vuelta millis())
@@ -179,7 +184,7 @@ void audioBegin() {
   Preferences p;
   p.begin("tamapoke", true);
   gOn = p.getBool("snd", true);
-  gVol = p.getUChar("vol", 0) % VOL_LEVELS;
+  gVol = p.getUChar("vol", VOL_DEFAULT) % VOL_LEVELS;
   p.end();
 
   gReady = true;
