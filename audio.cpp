@@ -4,6 +4,7 @@
 #include <Wire.h>
 #include <ESP_I2S.h>
 #include <Preferences.h>
+#include "sfxr.h"
 
 #if HAS_AUDIO
 
@@ -21,6 +22,11 @@
 // Volume level (audio.h) until the user picks one in settings. The board can redefine it.
 #ifndef VOL_DEFAULT
 #define VOL_DEFAULT 0
+#endif
+
+// 1: effects come from the sfxr synth (sfxr.h). 0: square-wave notes. The board can redefine it.
+#ifndef AUDIO_SFXR
+#define AUDIO_SFXR 0
 #endif
 
 static I2SClass i2s;
@@ -107,6 +113,112 @@ static bool es8311Init() {
   return true;
 }
 
+static int16_t buf[256 * 2];  // estéreo intercalado (L=R)
+
+#if AUDIO_SFXR
+// ---- sfxr effects ----
+// Each effect plays its parts back to back. Field values are jsfxr slider
+// values, so a jsfxr export maps field by field. Envelope time in s = p^2 * 2.268.
+
+// sfxr p_base_freq of each note: sqrt(Hz / 3528 - 0.001).
+static constexpr float SFXR_C5 = 0.3838f, SFXR_E5 = 0.4311f, SFXR_G5 = 0.4703f,
+                       SFXR_A5 = 0.4984f, SFXR_C6 = 0.5437f;
+
+static const SfxrParams P_TAP[] = {
+  {.wave_type = SFXR_SQUARE, .p_env_sustain = 0.1150f, .p_env_decay = 0.2100f,
+   .p_base_freq = SFXR_A5, .p_freq_ramp = 0.15f, .p_duty = 0.5f, .p_lpf_freq = 0.5f, .p_hpf_freq = 0.1f},
+};
+static const SfxrParams P_EAT[] = {
+  // A gulp: rises about one octave from 250 Hz.
+  {.wave_type = SFXR_SINE, .p_env_sustain = 0.2100f, .p_env_decay = 0.2970f, .p_base_freq = 0.2643f,
+   .p_freq_ramp = 0.17f},
+};
+static const SfxrParams P_PLAY[] = {
+  // The arpeggio jumps a fourth after 60 ms.
+  {.wave_type = SFXR_SQUARE, .p_env_sustain = 0.0939f, .p_env_punch = 0.5f, .p_env_decay = 0.2970f,
+   .p_base_freq = SFXR_G5, .p_arp_mod = 0.528f, .p_arp_speed = 0.6385f, .p_duty = 0.4f, .p_lpf_freq = 0.6f},
+};
+static const SfxrParams P_HEART[] = {
+  // The arpeggio jumps a major third after 80 ms.
+  {.wave_type = SFXR_SINE, .p_env_sustain = 0.1485f, .p_env_punch = 0.2f, .p_env_decay = 0.4200f,
+   .p_base_freq = SFXR_C6, .p_vib_strength = 0.04f, .p_vib_speed = 0.3f, .p_arp_mod = 0.4788f,
+   .p_arp_speed = 0.582f},
+};
+static const SfxrParams P_HATCH[] = {
+  {.wave_type = SFXR_NOISE, .p_env_sustain = 0.0664f, .p_env_punch = 0.5f, .p_env_decay = 0.1150f,
+   .p_base_freq = 0.6f, .p_freq_ramp = -0.2f},
+  {.wave_type = SFXR_SQUARE, .p_env_sustain = 0.1150f, .p_env_punch = 0.3f, .p_env_decay = 0.2100f,
+   .p_base_freq = SFXR_C5, .p_duty = 0.5f, .p_lpf_freq = 0.6f},
+  {.wave_type = SFXR_SQUARE, .p_env_sustain = 0.1150f, .p_env_punch = 0.3f, .p_env_decay = 0.2100f,
+   .p_base_freq = SFXR_E5, .p_duty = 0.5f, .p_lpf_freq = 0.6f},
+  {.wave_type = SFXR_SQUARE, .p_env_sustain = 0.1150f, .p_env_punch = 0.3f, .p_env_decay = 0.2100f,
+   .p_base_freq = SFXR_G5, .p_duty = 0.5f, .p_lpf_freq = 0.6f},
+  {.wave_type = SFXR_SQUARE, .p_env_sustain = 0.1627f, .p_env_punch = 0.3f, .p_env_decay = 0.4200f,
+   .p_base_freq = SFXR_C6, .p_vib_strength = 0.05f, .p_vib_speed = 0.3f, .p_duty = 0.5f, .p_lpf_freq = 0.6f},
+};
+static const SfxrParams P_EVOLVE[] = {
+  // Slow rise of about one octave with a 14 Hz warble.
+  {.wave_type = SFXR_SQUARE, .p_env_attack = 0.1485f, .p_env_sustain = 0.5556f, .p_env_decay = 0.1878f,
+   .p_base_freq = SFXR_C5, .p_freq_ramp = 0.12f, .p_vib_strength = 0.15f, .p_vib_speed = 0.45f,
+   .p_duty = 0.5f, .p_lpf_freq = 0.6f},
+  // The arpeggio jumps a fifth after 100 ms.
+  {.wave_type = SFXR_SQUARE, .p_env_sustain = 0.2100f, .p_env_punch = 0.4f, .p_env_decay = 0.4696f,
+   .p_base_freq = SFXR_C6, .p_vib_strength = 0.05f, .p_vib_speed = 0.3f, .p_arp_mod = 0.6086f,
+   .p_arp_speed = 0.5321f, .p_duty = 0.5f, .p_lpf_freq = 0.6f},
+};
+static const SfxrParams P_MEDAL[] = {
+  {.wave_type = SFXR_SQUARE, .p_env_sustain = 0.1328f, .p_env_punch = 0.4f, .p_env_decay = 0.1627f,
+   .p_base_freq = SFXR_G5, .p_duty = 0.3f, .p_lpf_freq = 0.6f},
+  {.wave_type = SFXR_SQUARE, .p_env_sustain = 0.1328f, .p_env_punch = 0.4f, .p_env_decay = 0.1627f,
+   .p_base_freq = SFXR_G5, .p_duty = 0.3f, .p_lpf_freq = 0.6f},
+  {.wave_type = SFXR_SQUARE, .p_env_sustain = 0.2572f, .p_env_punch = 0.3f, .p_env_decay = 0.4200f,
+   .p_base_freq = SFXR_C6, .p_vib_strength = 0.05f, .p_vib_speed = 0.3f, .p_duty = 0.3f, .p_lpf_freq = 0.6f},
+};
+static const SfxrParams P_DENY[] = {
+  {.wave_type = SFXR_SAWTOOTH, .p_env_sustain = 0.1878f, .p_env_punch = 0.2f, .p_env_decay = 0.2572f,
+   .p_base_freq = 0.29f, .p_freq_ramp = -0.2f, .p_lpf_freq = 0.45f, .p_hpf_freq = 0.05f},
+};
+static const SfxrParams P_BYE[] = {
+  {.wave_type = SFXR_SINE, .p_env_sustain = 0.2100f, .p_env_decay = 0.2572f, .p_base_freq = SFXR_G5},
+  {.wave_type = SFXR_SINE, .p_env_sustain = 0.2100f, .p_env_decay = 0.2572f, .p_base_freq = SFXR_E5},
+  // The pitch sags about one semitone.
+  {.wave_type = SFXR_SINE, .p_env_sustain = 0.2572f, .p_env_decay = 0.5144f, .p_base_freq = SFXR_C5,
+   .p_freq_ramp = -0.05f, .p_vib_strength = 0.04f, .p_vib_speed = 0.25f},
+};
+static const SfxrParams P_LEVEL[] = {
+  {.wave_type = SFXR_SQUARE, .p_env_sustain = 0.1150f, .p_env_punch = 0.3f, .p_env_decay = 0.1328f,
+   .p_base_freq = SFXR_C5, .p_duty = 0.5f, .p_lpf_freq = 0.6f},
+  {.wave_type = SFXR_SQUARE, .p_env_sustain = 0.1150f, .p_env_punch = 0.3f, .p_env_decay = 0.1328f,
+   .p_base_freq = SFXR_E5, .p_duty = 0.5f, .p_lpf_freq = 0.6f},
+  {.wave_type = SFXR_SQUARE, .p_env_sustain = 0.1150f, .p_env_punch = 0.3f, .p_env_decay = 0.1328f,
+   .p_base_freq = SFXR_G5, .p_duty = 0.5f, .p_lpf_freq = 0.6f},
+  {.wave_type = SFXR_SQUARE, .p_env_sustain = 0.1485f, .p_env_punch = 0.3f, .p_env_decay = 0.2970f,
+   .p_base_freq = SFXR_C6, .p_duty = 0.5f, .p_lpf_freq = 0.6f},
+};
+
+#define PARTS(a) {a, sizeof(a) / sizeof(a[0])}
+struct SfxDef { const SfxrParams *parts; uint8_t len; };
+static const SfxDef SFX[SFX_COUNT] = {
+  PARTS(P_TAP), PARTS(P_EAT), PARTS(P_PLAY), PARTS(P_HEART), PARTS(P_HATCH),
+  PARTS(P_EVOLVE), PARTS(P_MEDAL), PARTS(P_DENY), PARTS(P_BYE), PARTS(P_LEVEL),
+};
+
+static SfxrVoice gVoice;  // 4.3 KB: too large for the 4 KB audio task stack
+static int16_t gMono[256];
+static uint32_t gSeed = 1;
+
+static void playPart(const SfxrParams &p) {
+  const int16_t amp = sfxAmp(gVol);
+  sfxrStart(gVoice, p, SAMPLE_RATE, gSeed++);
+  int n;
+  do {
+    n = sfxrRender(gVoice, gMono, 256, amp);
+    for (int i = 0; i < n; i++) { buf[i * 2] = gMono[i]; buf[i * 2 + 1] = gMono[i]; }
+    if (n > 0) i2s.write((uint8_t *)buf, n * 4);
+  } while (n == 256);
+}
+
+#else
 // ---- sintetizador de tono cuadrado ----
 struct Note { uint16_t f, ms; };
 
@@ -126,8 +238,6 @@ static const SfxDef SFX[SFX_COUNT] = {
   {N_TAP, 1}, {N_EAT, 3}, {N_PLAY, 2}, {N_HEART, 2}, {N_HATCH, 4},
   {N_EVOLVE, 5}, {N_MEDAL, 5}, {N_DENY, 2}, {N_BYE, 3}, {N_LEVEL, 2},
 };
-
-static int16_t buf[256 * 2];  // estéreo intercalado (L=R)
 
 // reproduce un tono (o silencio si f==0) con rampa de ataque/caida anti-click
 static void playTone(uint16_t f, uint16_t ms) {
@@ -153,6 +263,7 @@ static void playTone(uint16_t f, uint16_t ms) {
     done += n;
   }
 }
+#endif  // AUDIO_SFXR
 
 static void audioTask(void *) {
   uint8_t id;
@@ -163,7 +274,11 @@ static void audioTask(void *) {
       // el NS4150B tarda mas de 8 ms en estabilizarse: si se acaba de encender, el efecto espera
       int32_t since = (int32_t)(millis() - gAmpOnAt);
       if (since >= 0 && since < 50) vTaskDelay(pdMS_TO_TICKS(50 - since));
+#if AUDIO_SFXR
+      for (uint8_t i = 0; i < d.len; i++) playPart(d.parts[i]);
+#else
       for (uint8_t i = 0; i < d.len; i++) playTone(d.n[i].f, d.n[i].ms);
+#endif
     }
   }
 }

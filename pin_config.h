@@ -44,6 +44,7 @@
 #define I2S_DI_IO  42  // ES8311 ASDOUT
 #define PA         46
 #define VOL_DEFAULT 2  // low: the 1.75 default level is too loud on this speaker
+#define AUDIO_SFXR 1
 
 #define SDMMC_CLK  2
 #define SDMMC_CMD  1
