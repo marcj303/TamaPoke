@@ -819,6 +819,20 @@ void loop() {
     batPowerOff();
   }
 
+#if POWER_AUTO_SHUTDOWN_MS
+  // apagado total tras un rato con la pantalla apagada a bateria (power.h). Sin USB comprobado
+  // en el acto: con USB el PMU no se apaga y se reintentaria en cada pase.
+  static uint32_t blankSince = 0;
+  PowerCtx offCtx = powerCtx(now);
+  if (!offCtx.screenOff || offCtx.usb) blankSince = now;
+  if (autoPowerOffDue(offCtx, now - blankSince, POWER_AUTO_SHUTDOWN_MS) &&
+      manualSyncState == SYNC_IDLE && !btTimeBusy() && !usbPresentNow()) {
+    pet.flushSave();
+    batPowerOff();
+    blankSince = now;  // sigue encendida: se reintenta tras otro periodo entero
+  }
+#endif
+
   // vuelca el autoguardado periodico SOLO con la pantalla atenuada/apagada o
   // durmiendo: la escritura a NVS congela ~1s ambos cores (caché de flash off),
   // y aqui no hay animacion que se corte ni dedo esperando respuesta. Con 90s

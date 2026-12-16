@@ -292,6 +292,19 @@ TEST(power, el_nivel_de_ajustes_escala_el_brillo_y_respeta_el_orden) {
   CHECK_EQ((int)brightnessFor(c), 18);         // tope de bateria critica y luego el nivel
 }
 
+TEST(power, el_apagado_total_solo_llega_con_la_pantalla_apagada_y_sin_usb) {
+  CHECK_EQ((int)POWER_AUTO_SHUTDOWN_MS, 0);              // por defecto, nunca
+  PowerCtx c = ctx(0);
+  c.screenOff = true;
+  CHECK(!autoPowerOffDue(c, 999999, 0));                 // limite 0: nunca
+  CHECK(!autoPowerOffDue(c, 300000, 300000));            // justo en el limite: aun no
+  CHECK(autoPowerOffDue(c, 300001, 300000));
+  c.usb = true;
+  CHECK(!autoPowerOffDue(c, 300001, 300000));            // con USB nunca
+  c = ctx(0);
+  CHECK(!autoPowerOffDue(c, 300001, 300000));            // pantalla encendida: no
+}
+
 TEST(power, los_niveles_de_volumen_bajan_y_el_alto_es_el_de_siempre) {
   CHECK_EQ((int)sfxAmp(0), 5000);
   CHECK(sfxAmp(1) < sfxAmp(0));

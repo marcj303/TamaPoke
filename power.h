@@ -121,3 +121,14 @@ inline bool lightSleepAllowed(const PowerCtx &c) {
 inline uint32_t powerCacheMs(const PowerCtx &c) {
   return (c.screenOff || dimStageFor(c.idleMs) == DIM_OFF) ? 10000 : 2000;
 }
+
+// Apagado total (PMU) tras este tiempo con la pantalla apagada y sin USB. El RTC sigue y la
+// progresion offline recupera el tiempo al arrancar. 0 = nunca. Se define en pin_config.h.
+#ifndef POWER_AUTO_SHUTDOWN_MS
+#define POWER_AUTO_SHUTDOWN_MS 0
+#endif
+
+// blankMs: ms con la pantalla apagada y sin USB
+inline bool autoPowerOffDue(const PowerCtx &c, uint32_t blankMs, uint32_t limitMs) {
+  return limitMs && c.screenOff && !c.usb && blankMs > limitMs;
+}

@@ -109,6 +109,11 @@
 #endif
 #define TOUCH_POLLING 0  // tiene linea INT: lecturas a puerta por ISR
 
+#if BOARD_AMOLED_206
+// Battery saving for the 400 mAh cell (power.h).
+#define POWER_AUTO_SHUTDOWN_MS 300000UL  // blank for 5 min on battery: PMU power-off
+#endif
+
 // Capacidades de la placa: el firmware degrada lo que valga 0.
 #define HAS_PMU 1
 #if BOARD_AMOLED_175C
