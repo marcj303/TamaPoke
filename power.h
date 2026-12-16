@@ -122,6 +122,16 @@ inline uint32_t powerCacheMs(const PowerCtx &c) {
   return (c.screenOff || dimStageFor(c.idleMs) == DIM_OFF) ? 10000 : 2000;
 }
 
+// Pantalla apagada (como PWR, solo PWR la enciende) tras este tiempo sin tocar y sin USB.
+// 0 = nunca: se atenua como siempre. Se define en pin_config.h.
+#ifndef POWER_AUTO_BLANK_MS
+#define POWER_AUTO_BLANK_MS 0
+#endif
+
+inline bool autoBlankDue(const PowerCtx &c, uint32_t blankMs) {
+  return blankMs && !c.usb && !c.screenOff && c.idleMs > blankMs;
+}
+
 // Apagado total (PMU) tras este tiempo con la pantalla apagada y sin USB. El RTC sigue y la
 // progresion offline recupera el tiempo al arrancar. 0 = nunca. Se define en pin_config.h.
 #ifndef POWER_AUTO_SHUTDOWN_MS

@@ -809,6 +809,10 @@ void loop() {
   pollPwrButton();  // original board: same PEK short press as before
 #endif
 
+#if POWER_AUTO_BLANK_MS
+  // a bateria y sin tocar, la pantalla se apaga como con PWR (power.h)
+  if (autoBlankDue(powerCtx(now), POWER_AUTO_BLANK_MS)) screenOff = true;
+#endif
   updateBrightness(now);
 
   // bateria al limite seguro (sin USB): se guarda la partida y se apaga el PMU antes de que la

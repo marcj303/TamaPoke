@@ -111,6 +111,7 @@
 
 #if BOARD_AMOLED_206
 // Battery saving for the 400 mAh cell (power.h).
+#define POWER_AUTO_BLANK_MS 300000UL     // idle for 5 min on battery: screen off
 #define POWER_AUTO_SHUTDOWN_MS 300000UL  // blank for 5 min on battery: PMU power-off
 #endif
 
