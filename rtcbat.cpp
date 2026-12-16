@@ -116,6 +116,10 @@ bool batBegin() {
   pmu.setChargerConstantCurr(XPOWERS_AXP2101_CHG_CUR_200MA);  // 0.5C for the 400 mAh cell
   pmu.setChargerTerminationCurr(XPOWERS_AXP2101_CHG_ITERM_25MA);
   pmu.setChargeTargetVoltage(XPOWERS_AXP2101_CHG_VOL_4V2);
+  // Bit 3 of register 0x18 enables the fuel gauge. XPowersLib 0.3.3 has no enableGauge().
+  int gaugeCtrl = pmu.readRegister(XPOWERS_AXP2101_CHARGE_GAUGE_WDT_CTRL);
+  if (gaugeCtrl >= 0 && !(gaugeCtrl & 0x08))
+    pmu.writeRegister(XPOWERS_AXP2101_CHARGE_GAUGE_WDT_CTRL, gaugeCtrl | 0x08);
 #endif
   return true;
 }
@@ -177,6 +181,12 @@ static void refreshPower() {
   }
   if (discharging) cachedPct = mon.sample((int)pmu.getBattVoltage(), now);
   else cachedPct = conn ? pmu.getBatteryPercent() : -1;
+#if BOARD_AMOLED_206
+  // The 400 mAh cell sags too far under load for the voltage curve. The AXP2101 gauge filters it.
+  // mon.sample() above still drives the low-voltage shutdown.
+  int gauge = conn ? pmu.getBatteryPercent() : -1;
+  if (gauge >= 0 && gauge <= 100) cachedPct = gauge;
+#endif
   if (cachedPct < 0 && conn) cachedPct = pmu.getBatteryPercent();  // sin lectura de tension
 }
 
