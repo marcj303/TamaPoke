@@ -1113,8 +1113,10 @@ void handleSerial() {
   } else if (line == "RUN") {
     pet.startRunaway();
     Serial.println("DONE");
-  } else if (line == "BEEP") {
-    sfxPlay(SFX_HATCH);  // prueba de audio
+  } else if (line == "BEEP" || line.startsWith("BEEP ")) {
+    // prueba de audio: n es el indice del enum Sfx (audio.h)
+    int n = line.length() > 4 ? line.substring(5).toInt() : (int)SFX_HATCH;
+    if (n >= 0 && n < SFX_COUNT) sfxPlay((uint8_t)n);
     Serial.println("DONE");
   } else if (line == "ABANDON") {
     pet.dbgRunawayReady();  // fuerza el estado "lista para escaparse" (test del boton)
