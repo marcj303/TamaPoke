@@ -38,6 +38,7 @@ static bool gIdle = false;          // sin interaccion reciente (ver power.h): e
 static uint32_t gAmpHoldUntil = 0;  // un efecto pedido en reposo mantiene el amplificador encendido hasta aqui
 static bool gAmpHold = false;       // (indicador aparte: asi la comparacion no falla al dar la vuelta millis())
 static uint32_t gAmpOnAt = 0;       // cuando se encendio el amplificador
+static volatile bool gPlaying = false;  // la tarea de audio esta enviando un efecto al I2S
 static QueueHandle_t gQ = nullptr;
 
 // El NS4150B tarda bastante mas de 8 ms en estabilizarse tras cada apagado, asi
@@ -51,7 +52,8 @@ static void updateAmplifierPower() {
   if (gAmpHold && (int32_t)(gAmpHoldUntil - millis()) <= 0) gAmpHold = false;
   bool idleOff = gIdle && !gAmpHold;
   static int last = -1;  // solo se escribe el pin si cambia
-  int want = (gReady && gOn && !gSleeping && !idleOff) ? HIGH : LOW;
+  // un efecto ya empezado termina aunque el bicho se duerma (el bostezo del boton de luz)
+  int want = (gReady && gOn && (gPlaying || (!gSleeping && !idleOff))) ? HIGH : LOW;
   if (want != last) {
     last = want;
     if (want == HIGH) gAmpOnAt = millis();
@@ -271,6 +273,7 @@ static void audioTask(void *) {
     if (xQueueReceive(gQ, &id, portMAX_DELAY) && gOn && !gSleeping && gReady &&
         id < SFX_COUNT) {
       const SfxDef &d = SFX[id];
+      gPlaying = true;
       // el NS4150B tarda mas de 8 ms en estabilizarse: si se acaba de encender, el efecto espera
       int32_t since = (int32_t)(millis() - gAmpOnAt);
       if (since >= 0 && since < 50) vTaskDelay(pdMS_TO_TICKS(50 - since));
@@ -279,6 +282,9 @@ static void audioTask(void *) {
 #else
       for (uint8_t i = 0; i < d.len; i++) playTone(d.n[i].f, d.n[i].ms);
 #endif
+      // el DMA aun guarda hasta 6 x 240 tramas (90 ms): durmiendo, el amplificador espera a que salgan
+      if (gSleeping) vTaskDelay(pdMS_TO_TICKS(100));
+      gPlaying = false;
     }
   }
 }
@@ -309,7 +315,7 @@ void audioBegin() {
   sfxPlay(SFX_HATCH);  // jingle de arranque (confirma que suena)
 }
 
-bool audioBusy() { return gAmpHold && (int32_t)(gAmpHoldUntil - millis()) > 0; }
+bool audioBusy() { return gPlaying || (gAmpHold && (int32_t)(gAmpHoldUntil - millis()) > 0); }
 
 void sfxPlay(uint8_t id) {
   if (gReady && gOn && gQ) {
