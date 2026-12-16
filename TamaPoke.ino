@@ -331,6 +331,9 @@ static bool panelSleeping = false;
 static bool touchNeedsRelease = false;
 #endif
 static uint8_t panelBrightness = 255;  // ultimo brillo enviado al panel (255 = forzar el primero)
+#if BOARD_AMOLED_206
+static bool panelAsleep = false;  // CO5300 in DISPOFF + SLPIN while screenOff
+#endif
 #if BOARD_AMOLED_175C
 static char controlToast[48] = "";
 static uint32_t controlToastUntil = 0;
@@ -915,6 +918,12 @@ void updateBrightness(uint32_t now) {
 #if BOARD_AMOLED_175C
   if (panelSleeping) return;  // brightness/auto-dim must never wake a sleeping panel
 #endif
+#if BOARD_AMOLED_206
+  if (!screenOff && panelAsleep) {
+    panel->displayOn();  // CO5300 DISPON + SLPOUT, library's 120 ms delays
+    panelAsleep = false;
+  }
+#endif
   // los eventos visibles despiertan la pantalla solos
   if (!screenOff && (pet.evolving() || pet.ceremony || pet.eating() || pet.showHeart())) {
     if (dimStageFor(idleSince(now, lastInteract)) != DIM_AWAKE) wakeUI();
@@ -927,6 +936,13 @@ void updateBrightness(uint32_t now) {
     panelBrightness = target;
     displaySetBrightness(target);
   }
+#if BOARD_AMOLED_206
+  // The 100 ms gap lets the last canvas QSPI DMA finish before the panel commands.
+  if (screenOff && !panelAsleep && now - lastRender >= 100) {
+    panel->displayOff();  // CO5300 DISPOFF + SLPIN
+    panelAsleep = true;
+  }
+#endif
 }
 
 // Pausa de un pase del bucle que no ha dibujado. Con la pantalla apagada, o encendida pero casi
