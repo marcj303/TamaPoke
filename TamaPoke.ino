@@ -1518,15 +1518,17 @@ void onTap(int16_t x, int16_t y) {
     int dx = x - buttons[i].cx, dy = y - buttons[i].cy;
     if (dx * dx + dy * dy <= BTN_HIT * BTN_HIT) {
       Serial.printf("BTN %d\n", i);
+      if (i == 3 && startBath()) return;  // el bano suena con sus burbujas (SFX_CLEAN)
+      if (i == 2) {
+        pet.toggleLight();
+        sfxPlay(pet.sleeping ? SFX_SLEEP : SFX_TAP);  // al dormirse bosteza
+        return;
+      }
       sfxPlay(SFX_TAP);
       if (i == 0) {
         if (!pet.sleeping) feedMenuUntil = millis() + 6000;
       } else if (i == 1) {
         startGame();
-      } else if (i == 2) {
-        pet.toggleLight();
-      } else {
-        startBath();
       }
       return;
     }
@@ -3285,10 +3287,11 @@ void drawPet() {
 
 // ---------- escena de bano ----------
 
-void startBath() {
-  if (pet.isEgg() || pet.sleeping || pet.ceremony || bathUntil) return;
+bool startBath() {
+  if (pet.isEgg() || pet.sleeping || pet.ceremony || bathUntil) return false;
   bathUntil = millis() + 3000;
   bathPending = true;
+  sfxPlay(SFX_CLEAN);
   int cx = (int)beh.x;
   for (auto &b : bubbles) {
     b.x = cx - 70 + random(140);
@@ -3296,6 +3299,7 @@ void startBath() {
     b.r = 8 + random(16);
     b.ph = random(64);
   }
+  return true;
 }
 
 void drawBath() {

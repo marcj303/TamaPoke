@@ -14,6 +14,8 @@ enum Sfx : uint8_t {
   SFX_DENY,     // accion no permitida
   SFX_BYE,      // despedida
   SFX_LEVEL,    // sube de nivel
+  SFX_CLEAN,    // bano (burbujas)
+  SFX_SLEEP,    // se va a dormir (bostezo)
   SFX_COUNT
 };
 

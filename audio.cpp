@@ -198,11 +198,27 @@ static const SfxrParams P_LEVEL[] = {
    .p_base_freq = SFXR_C6, .p_duty = 0.5f, .p_lpf_freq = 0.6f},
 };
 
+// Each bubble is a 60 ms sine that rises fast. Uneven pitches keep them from sounding like a scale.
+#define BUBBLE(f)                                                                              \
+  {.wave_type = SFXR_SINE, .p_env_sustain = 0.0664f, .p_env_decay = 0.1485f, .p_base_freq = f, \
+   .p_freq_ramp = 0.35f}
+static const SfxrParams P_CLEAN[] = {
+  BUBBLE(0.45f), BUBBLE(0.55f), BUBBLE(0.40f), BUBBLE(0.60f), BUBBLE(0.48f), BUBBLE(0.52f),
+  BUBBLE(0.42f),
+};
+
+static const SfxrParams P_SLEEP[] = {
+  // A yawn: falls almost one octave from C5 with a slow 2.8 Hz wobble.
+  {.wave_type = SFXR_SINE, .p_env_attack = 0.2100f, .p_env_sustain = 0.3637f, .p_env_decay = 0.4200f,
+   .p_base_freq = SFXR_C5, .p_freq_ramp = -0.12f, .p_vib_strength = 0.05f, .p_vib_speed = 0.2f},
+};
+
 #define PARTS(a) {a, sizeof(a) / sizeof(a[0])}
 struct SfxDef { const SfxrParams *parts; uint8_t len; };
 static const SfxDef SFX[SFX_COUNT] = {
   PARTS(P_TAP), PARTS(P_EAT), PARTS(P_PLAY), PARTS(P_HEART), PARTS(P_HATCH),
-  PARTS(P_EVOLVE), PARTS(P_MEDAL), PARTS(P_DENY), PARTS(P_BYE), PARTS(P_LEVEL),
+  PARTS(P_EVOLVE), PARTS(P_MEDAL), PARTS(P_DENY), PARTS(P_BYE), PARTS(P_LEVEL), PARTS(P_CLEAN),
+  PARTS(P_SLEEP),
 };
 
 static SfxrVoice gVoice;  // 4.3 KB: too large for the 4 KB audio task stack
@@ -239,6 +255,8 @@ struct SfxDef { const Note *n; uint8_t len; };
 static const SfxDef SFX[SFX_COUNT] = {
   {N_TAP, 1}, {N_EAT, 3}, {N_PLAY, 2}, {N_HEART, 2}, {N_HATCH, 4},
   {N_EVOLVE, 5}, {N_MEDAL, 5}, {N_DENY, 2}, {N_BYE, 3}, {N_LEVEL, 2},
+  {N_TAP, 1},  // SFX_CLEAN: el toque del boton de bano
+  {N_TAP, 1},  // SFX_SLEEP: el toque del boton de luz
 };
 
 // reproduce un tono (o silencio si f==0) con rampa de ataque/caida anti-click
