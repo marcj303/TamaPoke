@@ -240,6 +240,20 @@ arduino-cli upload -p <port> --fqbn "$FQBN" \
 
 Pins and details in `board.h`.
 
+### Optional: trainer name
+
+Set `TRAINER_NAME` to show a trainer line, such as `TRAINER: ANA`, at the bottom
+of the profile card. Use ASCII letters only, with no spaces or quotes, and at
+most 16 characters. The name appears as typed. Add the flag next to any board
+flag:
+
+```bash
+arduino-cli compile --fqbn "$FQBN" \
+  --build-property "compiler.cpp.extra_flags=-DTRAINER_NAME=ANA" .
+```
+
+A build without the flag shows no trainer line.
+
 ### Easiest install: the web installer
 
 `web/index.html` flashes the firmware (ESP Web Tools) and pushes the sprites to

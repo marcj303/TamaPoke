@@ -209,6 +209,7 @@ class TestBuffersDeTexto(unittest.TestCase):
         'S_INFO_FMT': ('baya',),
         'S_FAREWELL_BTN': ('nombre_o_apodo',),
         'S_RUNAWAY_BTN': ('nombre_o_apodo',),
+        'S_TRAINER_FMT': ('entrenador',),
     }
     CIFRAS = {'u': 5, 'd': 5, 'lu': 10}
     ESPEC = re.compile(r'%0?\d*(lu|u|d|s)')
@@ -230,6 +231,8 @@ class TestBuffersDeTexto(unittest.TestCase):
         cls.LIT = {sid: [fila[k] for fila in filas] for k, sid in enumerate(ids)}
         cls.ino = leer('TamaPoke.ino').splitlines()
         cls.APODO = int(re.search(r'char\s+nick\[(\d+)\]', leer('pet.h')).group(1)) - 1
+        cls.ENTRENADOR = int(re.search(r'sizeof\(TRAINER_STR\(TRAINER_NAME\)\)\s*<=\s*(\d+)',
+                                       leer('TamaPoke.ino')).group(1)) - 1
         base = max(len(row[2].encode()) for row in DEX)
         cls.NOMBRE = {}
         for lang in cls.LANGS:
@@ -269,6 +272,8 @@ class TestBuffersDeTexto(unittest.TestCase):
                 total += self.NOMBRE[lang]
             elif arg == 'nombre_o_apodo':
                 total += max(self.NOMBRE[lang], self.APODO)
+            elif arg == 'entrenador':
+                total += self.ENTRENADOR
             elif arg == 'baya':
                 total += max(self.bytes_literal(self.LIT[b][li]) for b in
                              ('S_BERRY_UNK', 'S_BERRY_RED', 'S_BERRY_BLUE', 'S_BERRY_GREEN'))

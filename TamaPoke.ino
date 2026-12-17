@@ -63,6 +63,13 @@
 // el instalador web). Se muestra en la pantalla de ajustes y por serie al arrancar.
 #define FW_VERSION "1.24"
 
+// Trainer name on the profile card: -DTRAINER_NAME=Ana. ASCII only, no spaces.
+#ifdef TRAINER_NAME
+#define TRAINER_STR_(x) #x
+#define TRAINER_STR(x) TRAINER_STR_(x)
+static_assert(sizeof(TRAINER_STR(TRAINER_NAME)) <= 17, "TRAINER_NAME is longer than 16 characters");
+#endif
+
 #if defined(BOARD_GUITION_4848S040)
 // ST7701S: la secuencia de init viaja por SPI de 3 hilos y los pixels por el
 // bus paralelo RGB (DMA). Cableado y porches copiados literalmente de la
@@ -2684,6 +2691,19 @@ void renderCardProfile() {
   gfx->setTextColor(UI_TRACK);
   setCur(centerX(T(S_RENAME_HINT), 2), 332);
   printT(T(S_RENAME_HINT));
+
+#ifdef TRAINER_NAME
+  // Below the page dots and the back hint. A round panel is about 200 px wide at this height.
+  char trainer[48];
+  snprintf(trainer, sizeof(trainer), T(S_TRAINER_FMT), TRAINER_STR(TRAINER_NAME));
+  const int trainerMaxW = PANEL_ROUND ? 200 : LCD_WIDTH - 40;
+  gfx->setTextColor(d.accent);
+  setSize(2);
+  int ots = (textW(trainer, 2) <= trainerMaxW) ? 2 : 1;
+  setSize(ots);
+  setCur(centerX(trainer, ots), 424);
+  printT(trainer);
+#endif
 }
 
 // pagina 1: combate (4 barras + boton de entrenar)
