@@ -538,6 +538,10 @@ runaway-ready state) · `WIPE` (factory reset → new game) · `BEEP [n]` (audio
 `TIME <epoch>` / `RTCSET <epoch>` · `TZ <posix>` / `TZ?` / `TZCLR` (timezone) · `WIFISSID` / `WIFIPASS` / `WIFISYNC` / `WIFI?` / `WIFICLR` (NTP) · `BTPAIR` / `BTSYNC` / `BT?` / `BTCLR` / `BTHEAP [n]` (phone time over Bluetooth; see [`TIMESYNC.md`](TIMESYNC.md)) · `HEALTH` (uptime + heap for the soak test) ·
 `LS` / `PUT` (SD files) · `SHOT` (raw RGB565 screen dump; `tools/shot.py` saves it as PNG).
 
+Most commands end their reply with `DONE`. A command sent right after you plug
+in the board can get no reply, because the board may still be booting. Send it
+again if nothing comes back.
+
 To test fast: lower `PET_TICK_MS`, `MINUTES_PER_LEVEL` and `FAREWELL_AGE_MIN` in `pet.h`.
 
 ## Roadmap
