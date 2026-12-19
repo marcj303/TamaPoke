@@ -156,7 +156,12 @@ SPEED ← minigame, DEFENSE ← 12 h of unbroken good care). *(Battles: on the r
 FQBN="esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB"
 arduino-cli compile --fqbn "$FQBN" .
 arduino-cli upload -p /dev/cu.usbmodemXXXX --fqbn "$FQBN" .
+python3 tools/set_time.py --port /dev/cu.usbmodemXXXX
 ```
+
+`tools/set_time.py` waits for the board to boot, then sets the PCF85063 clock
+to the computer's time if it is off by more than 2 minutes. It needs
+`pyserial`.
 
 ### Alternative board: Guition / Sunton ESP32-S3-4848S040
 
@@ -258,7 +263,9 @@ tools/flash_206.sh --port /dev/ttyACM0 --out out/unit --fresh  # new unit: merge
 
 The default mode writes only the 4 KB sectors that changed since the last
 flash, so an update takes about 10 s and keeps the pet save in NVS. `--fresh`
-writes the whole 16 MB image and erases the save.
+writes the whole 16 MB image and erases the save. After either mode, the
+script runs `tools/set_time.py`, which sets the clock if it is off by more
+than 2 minutes. `--no-time` skips that step.
 
 **Flash only a 2.06 build onto a 2.06.** The other builds set the AXP2101
 BLDO1 rail to 3.3 V, and on the 2.06 that rail is 1.2 V.

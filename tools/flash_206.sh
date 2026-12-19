@@ -12,6 +12,10 @@
 # --fresh writes the 16 MB merged image at 0x0. It erases NVS, so the unit
 # starts with a new egg. Use it only for a new unit.
 #
+# After the flash, tools/set_time.py waits for the board to boot and sets
+# its clock to the host time if the clock is off by more than 2 minutes.
+# It needs python3 with pyserial. --no-time skips it.
+#
 # Needs esptool 5 (--diff-with). The default is the idf61 wrapper. Set ESPTOOL
 # to the path of another esptool 5 to override it.
 #
@@ -23,13 +27,15 @@ set -euo pipefail
 PORT=""
 OUT=""
 FRESH=0
+SET_TIME=1
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --port)  PORT="$2"; shift 2 ;;
     --out)   OUT="$2"; shift 2 ;;
     --fresh) FRESH=1; shift ;;
-    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+    --no-time) SET_TIME=0; shift ;;
+    -h|--help) sed -n '2,24p' "$0"; exit 0 ;;
     *) echo "Unknown arg: $1" >&2; exit 1 ;;
   esac
 done
@@ -68,3 +74,7 @@ echo "+ ${esptool[*]} ${args[*]}"
 "${esptool[@]}" "${args[@]}"
 cp -f "$app" "$ref"
 echo "Done. ${ref} now matches the app on the unit."
+
+if [[ "$SET_TIME" -eq 1 ]]; then
+  python3 "$(dirname "$0")/set_time.py" --port "$PORT" --max-skew 120
+fi
