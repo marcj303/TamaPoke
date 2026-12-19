@@ -240,6 +240,44 @@ arduino-cli upload -p <port> --fqbn "$FQBN" \
 
 Pins and details in `board.h`.
 
+### Alternative board: Waveshare ESP32-S3-Touch-AMOLED-2.06 (experimental)
+
+The firmware also targets the **ESP32-S3-Touch-AMOLED-2.06** (410×502 CO5300
+AMOLED, **FT3168** touch, AXP2101, PCF85063, ES8311 + speaker, microSD, 400 mAh
+battery). Select it with a build flag and the default FQBN. Build into one
+folder per unit, because the flash script keeps a copy of the app that each
+unit runs:
+
+```bash
+arduino-cli compile --fqbn "$FQBN" \
+  --build-property "compiler.cpp.extra_flags=-DBOARD_AMOLED_206=1" \
+  --output-dir out/unit .
+tools/flash_206.sh --port /dev/ttyACM0 --out out/unit          # app only, keeps the save
+tools/flash_206.sh --port /dev/ttyACM0 --out out/unit --fresh  # new unit: merged image, new egg
+```
+
+The default mode writes only the 4 KB sectors that changed since the last
+flash, so an update takes about 10 s and keeps the pet save in NVS. `--fresh`
+writes the whole 16 MB image and erases the save.
+
+**Flash only a 2.06 build onto a 2.06.** The other builds set the AXP2101
+BLDO1 rail to 3.3 V, and on the 2.06 that rail is 1.2 V.
+
+What is different from the 1.75:
+
+- The 466-row layout is drawn on a 410×466 canvas, 18 rows down the panel.
+  28 px are clipped on each side, and menu backdrops are rectangles.
+- On battery, the screen blanks after 5 min idle, and the panel sleeps while
+  the screen is off. After 5 more minutes blank, the AXP2101 powers the board
+  off. USB keeps it on.
+- The battery percentage comes from the AXP2101 fuel gauge. The charger
+  current is 200 mA.
+- Sound effects use an sfxr synth in place of square-wave beeps, with their
+  own bath and sleep sounds. The volume starts low.
+- Sprites load from the microSD card, as on the 1.75.
+
+Pins and details in `pin_config.h`.
+
 ### Optional: trainer name
 
 Set `TRAINER_NAME` to show a trainer line, such as `TRAINER: ANA`, at the bottom
@@ -251,6 +289,15 @@ to any board flag:
 ```bash
 arduino-cli compile --fqbn "$FQBN" \
   --build-property "compiler.cpp.extra_flags=-DTRAINER_NAME=ANA" .
+```
+
+For a 2.06 unit, build into the folder of that unit:
+
+```bash
+arduino-cli compile --fqbn "$FQBN" \
+  --build-property "compiler.cpp.extra_flags=-DBOARD_AMOLED_206=1 -DTRAINER_NAME=Ana" \
+  --output-dir out/Ana .
+tools/flash_206.sh --port /dev/ttyACM0 --out out/Ana
 ```
 
 A build without the flag shows no trainer line and the plain starter title.
