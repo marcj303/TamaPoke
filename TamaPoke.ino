@@ -61,7 +61,13 @@
 
 // Version del firmware. Subir este numero en cada release (y manifest.json para
 // el instalador web). Se muestra en la pantalla de ajustes y por serie al arrancar.
-#define FW_VERSION "1.24"
+#define FW_VERSION_BASE "1.24"
+// The -mj suffix marks the 2.06 builds of this fork.
+#if BOARD_AMOLED_206
+#define FW_VERSION FW_VERSION_BASE "-mj"
+#else
+#define FW_VERSION FW_VERSION_BASE
+#endif
 
 // Trainer name on the profile card: -DTRAINER_NAME=Ana. ASCII only, no spaces.
 #ifdef TRAINER_NAME
