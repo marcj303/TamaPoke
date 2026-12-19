@@ -37,6 +37,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Sin sprites", "C\240rgalos en la SD",
     "Mant\202n: salir",
     "ENTRENADOR: %s",
+    "%s, elige tu inicial",
   },
   // ---------------- EN ----------------
   {
@@ -68,6 +69,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "No sprites", "Load them onto the SD",
     "Hold to exit",
     "TRAINER: %s",
+    "%s, choose your starter",
   },
   // ---------------- FR ----------------
   {
@@ -99,6 +101,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Pas de sprites", "Charge-les sur la SD",
     "Tenir: sortir",
     "DRESSEUR: %s",
+    "%s, choisis ton starter",
   },
   // ---------------- DE ----------------
   // El aleman si lleva dieresis: la fuente 5x7 del firmware es una tabla CP437
@@ -135,6 +138,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Keine Sprites", "Auf die SD laden",
     "Halten: Ende",
     "TRAINER: %s",
+    "%s, w\204hle deinen Starter",
   },
   // ---------------- IT ----------------
   {
@@ -166,6 +170,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Senza sprite", "Caricali sulla SD",
     "Tieni: esci",
     "ALLENATORE: %s",
+    "%s, scegli l'iniziale",
   },
   // ---------------- PT ----------------
   {
@@ -197,6 +202,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Sem sprites", "Carrega-os no SD",
     "Segure: sair",
     "TREINADOR: %s",
+    "%s, escolhe o inicial",
   },
   // ---------------- JA ----------------
   {
@@ -251,6 +257,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "スプライトなし", "SDにいれてください",
     "長押しで終了",
     "トレーナー: %s",
+    "%s, さいしょのポケモンをえらぶ",
   },
   // ---------------- KO ----------------
   // Los especificadores van en el MISMO ORDEN que en la fila inglesa aunque
@@ -287,6 +294,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "스프라이트 없음", "SD 카드에 넣어주세요",
     "길게 눌러 종료",
     "트레이너: %s",
+    "%s, 스타터를 선택하세요",
   },
   // ---------------- NL ----------------
   {
@@ -318,6 +326,7 @@ static const char *const STRINGS[LANG_COUNT][STR_COUNT] = {
     "Geen sprites", "Zet ze op de SD",
     "Houd: stop",
     "TRAINER: %s",
+    "%s, kies je starter",
   },
 };
 

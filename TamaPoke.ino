@@ -1678,10 +1678,18 @@ static inline void fillBackdrop(uint16_t colour) {
 void renderStarterSelect() {
   gfx->fillScreen(RGB565_BLACK);
   fillBackdrop(UI_BG_DAY);
-  const char *t = T(S_CHOOSE_STARTER);
   gfx->setTextColor(UI_INK);
-  setSize(2);
-  setCur(centerX(t, 2), 68);
+#ifdef TRAINER_NAME
+  // A round panel is about 320 px wide at this height.
+  char t[64];
+  snprintf(t, sizeof(t), T(S_CHOOSE_STARTER_FMT), TRAINER_STR(TRAINER_NAME));
+  uint8_t ts = fitTextSize(t, PANEL_ROUND ? 300 : LCD_WIDTH - 40);
+#else
+  const char *t = T(S_CHOOSE_STARTER);
+  uint8_t ts = 2;
+  setSize(ts);
+#endif
+  setCur(centerX(t, ts), 68);
   printT(t);
   for (int i = 0; i < 3; i++) {
     int16_t d = STARTER_DEX[i];
@@ -1802,6 +1810,15 @@ uint16_t textW(const char *s, uint8_t size) {
 
 // x del cursor para dejar el texto centrado en CX
 int centerX(const char *s, uint8_t size) { return CX - textW(s, size) / 2; }
+
+// Size 2 if s fits in maxW px, else size 1. Leaves that size set.
+// textW() with a CJK font measures at the current GFX text size.
+uint8_t fitTextSize(const char *s, int maxW) {
+  setSize(2);
+  uint8_t ts = (textW(s, 2) <= maxW) ? 2 : 1;
+  setSize(ts);
+  return ts;
+}
 
 // Imprime respetando la fuente activa. Con la CJK repinta el texto desplazado
 // 1 px: la unifont a escala reducida deja trazos de 1 px y se ve tenue, y una
@@ -2698,10 +2715,8 @@ void renderCardProfile() {
   snprintf(trainer, sizeof(trainer), T(S_TRAINER_FMT), TRAINER_STR(TRAINER_NAME));
   const int trainerMaxW = PANEL_ROUND ? 200 : LCD_WIDTH - 40;
   gfx->setTextColor(d.accent);
-  setSize(2);
-  int ots = (textW(trainer, 2) <= trainerMaxW) ? 2 : 1;
-  setSize(ots);
-  setCur(centerX(trainer, ots), 424);
+  uint8_t ts = fitTextSize(trainer, trainerMaxW);
+  setCur(centerX(trainer, ts), 424);
   printT(trainer);
 #endif
 }

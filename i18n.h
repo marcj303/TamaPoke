@@ -62,6 +62,7 @@ enum StrId : uint8_t {
   S_NO_SPRITES, S_LOAD_SPRITES,  // aviso cuando falta el sprite en la SD
   S_HOLD_EXIT,  // 1.75C strength training: deliberate one-second exit
   S_TRAINER_FMT,  // profile card trainer line, set by the TRAINER_NAME build flag
+  S_CHOOSE_STARTER_FMT,  // starter title with the trainer name, set by the TRAINER_NAME build flag
   STR_COUNT
 };
 
