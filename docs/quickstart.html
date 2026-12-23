@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TamaPoke first-day guide</title>
+<meta name="claude:search" content="A one-page printable guide for a child who gets a TamaPoke virtual pet on a small touch-screen board. It shows the screen with labelled gestures and care buttons, explains the PWR button and how to save battery, gives care hints, and explains where new pets come from. Bright, friendly poster layout, like a toy's quick-start leaflet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#16181f);
+  --ink:light-dark(#1d1f2a,#f2f2f5);
+  --soft:light-dark(#555a6b,#b9bccb);
+  --coral:light-dark(#ff6b57,#ff7a68);
+  --sun:light-dark(#ffd447,#ffd447);
+  --sunbg:light-dark(#fff4c7,#3a3215);
+  --teal:light-dark(#00968f,#2fd1c7);
+  --card:light-dark(#f4f6fb,#20232d);
+  --line:light-dark(#d9dce6,#353948);
+  --scr:#0e1018;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Baloo 2",Nunito,system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px);font-weight:800}
+h2{font-size:clamp(22px,3vw,28px);font-weight:800;margin-bottom:8px}
+p{margin:0 0 8px}
+ul{margin:0;padding-left:20px}
+li{margin-bottom:6px}
+b{font-weight:800}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--coral);color:#1d1f2a}
+header p{font-size:clamp(17px,2vw,20px);font-weight:700;margin:8px 0 0;max-width:60ch}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start}
+figure{margin:0}
+figure svg{width:100%;height:auto;display:block}
+svg text{font-family:Nunito,system-ui,sans-serif;font-weight:800}
+.cap{fill:var(--ink);font-size:15px}
+.capsoft{fill:var(--soft);font-size:13px;font-weight:700}
+.lead{stroke:var(--soft);stroke-width:1.5;fill:none;stroke-dasharray:3 3}
+.arrow{stroke:var(--sun);stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+.btns div{background:var(--card);border-radius:14px;padding:8px 10px;font-size:14px;line-height:1.3}
+.btns b{display:block;font-size:16px;color:var(--teal)}
+.pwr{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:10px 14px}
+.key{width:56px;height:56px;border-radius:50%;background:#2a2d3a;color:#fff;display:grid;place-items:center;font:800 13px/1.05 Nunito,system-ui,sans-serif;text-align:center;box-shadow:inset 0 -4px 0 #0007}
+.key.hold{background:var(--coral);color:#1d1f2a}
+.row p{margin:0}
+.tip{background:var(--sunbg);border:3px solid var(--sun);border-radius:18px;padding:12px 16px}
+.tip h2{font-size:22px}
+.tip ol{margin:4px 0 8px;padding-left:22px}
+.tip li{margin-bottom:3px}
+.small{font-size:14px;color:var(--soft);margin:0}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,36px);border-top:3px solid var(--line)}
+.cols section{padding-top:4px}
+.cols h2{color:var(--teal)}
+footer{font-size:14px;color:var(--soft)}
+footer p{margin:0 0 4px}
+footer a{color:var(--teal)}
+.adult{border-top:1px solid var(--line);padding-top:6px}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.btns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@page{size:auto;margin:8mm}
+@media print{
+  :root{color-scheme:light}
+  body{font-size:11.5pt;line-height:1.35;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .band{padding:6px 0}
+  footer.band{padding-top:0}
+  header.band{padding:8px 12px;border-radius:12px}
+  h1{font-size:30pt}
+  h2{font-size:17pt;margin-bottom:4px}
+  header p{font-size:13pt;margin-top:2px;max-width:none}
+  .pwr{gap:6px}
+  .tip p{margin-bottom:4px}
+  .tip ol{margin:2px 0 4px}
+  .top{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px}
+  figure svg{max-height:100mm}
+  .btns div{font-size:10.5pt;padding:5px 7px}
+  .btns b{font-size:11.5pt}
+  .row{padding:6px 10px;grid-template-columns:46px minmax(0,1fr);gap:8px}
+  .key{width:42px;height:42px;font-size:9pt}
+  .tip{padding:8px 12px}
+  .tip h2{font-size:14pt}
+  .small,footer{font-size:9pt}
+  li{margin-bottom:3px}
+  .cols{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .wrap{max-width:none}
+}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <h1>Hello, trainer!</h1>
+    <p>A little creature lives in your TamaPoke. Look after it every day and watch it grow.</p>
+  </div>
+</header>
+
+<main>
+<div class="band">
+  <div class="wrap top">
+
+    <figure>
+      <svg viewBox="0 20 560 410" role="img" aria-label="The TamaPoke screen with the four care buttons and the finger moves labelled">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#7cc8ff"/><stop offset="1" stop-color="#c9ecff"/>
+          </linearGradient>
+          <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#7fd36b"/><stop offset="1" stop-color="#4fae4a"/>
+          </linearGradient>
+          <clipPath id="scr"><rect x="172" y="44" width="216" height="290" rx="34"/></clipPath>
+        </defs>
+
+        <!-- device -->
+        <ellipse cx="280" cy="372" rx="120" ry="10" fill="#0002"/>
+        <rect x="156" y="26" width="248" height="326" rx="48" fill="#2a2d3a"/>
+        <rect x="160" y="30" width="240" height="318" rx="45" fill="none" stroke="#4a4e60" stroke-width="2"/>
+        <rect x="172" y="44" width="216" height="290" rx="34" fill="var(--scr)"/>
+
+        <g clip-path="url(#scr)">
+          <rect x="172" y="44" width="216" height="200" fill="url(#sky)"/>
+          <ellipse cx="200" cy="260" rx="120" ry="50" fill="#9fe08a"/>
+          <ellipse cx="360" cy="270" rx="130" ry="56" fill="url(#hill)"/>
+          <rect x="172" y="262" width="216" height="80" fill="#4fae4a"/>
+          <!-- stat bars -->
+          <g font-size="9" fill="#1d1f2a">
+            <text x="186" y="66">FOOD</text><rect x="186" y="70" width="42" height="6" rx="3" fill="#fff8"/><rect x="186" y="70" width="34" height="6" rx="3" fill="#ff6b57"/>
+            <text x="236" y="66">JOY</text><rect x="236" y="70" width="42" height="6" rx="3" fill="#fff8"/><rect x="236" y="70" width="28" height="6" rx="3" fill="#ffb000"/>
+            <text x="286" y="66">ENE</text><rect x="286" y="70" width="42" height="6" rx="3" fill="#fff8"/><rect x="286" y="70" width="38" height="6" rx="3" fill="#2f8cff"/>
+            <text x="336" y="66">HYG</text><rect x="336" y="70" width="42" height="6" rx="3" fill="#fff8"/><rect x="336" y="70" width="20" height="6" rx="3" fill="#00a6a6"/>
+          </g>
+          <!-- critter -->
+          <ellipse cx="280" cy="250" rx="40" ry="8" fill="#0003"/>
+          <path d="M248 176 l-8 -30 l26 18 z" fill="#ffb347"/>
+          <path d="M312 176 l8 -30 l-26 18 z" fill="#ffb347"/>
+          <ellipse cx="280" cy="208" rx="44" ry="42" fill="#ffc861"/>
+          <path d="M240 214 a44 42 0 0 0 80 0 a44 30 0 0 1 -80 0z" fill="#f0a93c"/>
+          <ellipse cx="266" cy="200" rx="5" ry="7" fill="#1d1f2a"/>
+          <ellipse cx="294" cy="200" rx="5" ry="7" fill="#1d1f2a"/>
+          <circle cx="268" cy="197" r="2" fill="#fff"/><circle cx="296" cy="197" r="2" fill="#fff"/>
+          <ellipse cx="254" cy="214" rx="7" ry="4" fill="#ff8a7a"/><ellipse cx="306" cy="214" rx="7" ry="4" fill="#ff8a7a"/>
+          <path d="M273 216 q7 6 14 0" stroke="#1d1f2a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M280 152 c-6 -10 -20 -2 -10 8 l10 9 l10 -9 c10 -10 -4 -18 -10 -8z" fill="#ff4d6d"/>
+          <!-- poop -->
+          <path d="M210 262 q12 -16 24 0 q-2 6 -12 6 q-10 0 -12 -6z" fill="#8a5a2b"/>
+          <!-- care buttons -->
+          <g>
+            <circle cx="208" cy="306" r="17" fill="#fff"/>
+            <circle cx="256" cy="312" r="17" fill="#fff"/>
+            <circle cx="304" cy="312" r="17" fill="#fff"/>
+            <circle cx="352" cy="306" r="17" fill="#fff"/>
+            <!-- apple -->
+            <path d="M208 298 c-10 -6 -16 4 -12 12 c3 6 8 8 12 5 c4 3 9 1 12 -5 c4 -8 -2 -18 -12 -12z" fill="#e8402f"/>
+            <path d="M208 298 q2 -6 7 -7" stroke="#4fae4a" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <!-- ball -->
+            <circle cx="256" cy="312" r="10" fill="#2f8cff"/>
+            <path d="M246 312 q10 -7 20 0" stroke="#fff" stroke-width="3" fill="none"/>
+            <!-- moon -->
+            <path d="M309 303 a10 10 0 1 0 4 15 a8 8 0 1 1 -4 -15z" fill="#6b5bd6"/>
+            <!-- bubbles -->
+            <circle cx="347" cy="309" r="6" fill="none" stroke="#00a6a6" stroke-width="2.5"/>
+            <circle cx="357" cy="301" r="4" fill="none" stroke="#00a6a6" stroke-width="2.5"/>
+            <circle cx="358" cy="313" r="3" fill="none" stroke="#00a6a6" stroke-width="2.5"/>
+          </g>
+        </g>
+
+        <!-- finger moves -->
+        <path class="arrow" d="M374 220 v-70 m-10 12 l10 -12 l10 12"/>
+        <path class="arrow" d="M186 104 v52 m-10 -12 l10 12 l10 -12"/>
+        <path class="arrow" d="M226 122 h52 m-12 -10 l12 10 l-12 10"/>
+
+        <!-- callouts left -->
+        <path class="lead" d="M186 104 L130 70"/>
+        <text class="cap" x="4" y="58">Swipe down</text>
+        <text class="capsoft" x="4" y="76">clock, language,</text>
+        <text class="capsoft" x="4" y="92">sound</text>
+
+        <path class="lead" d="M226 122 L130 150"/>
+        <text class="cap" x="4" y="146">Swipe sideways</text>
+        <text class="capsoft" x="4" y="164">the Pokédex</text>
+
+        <path class="lead" d="M244 214 L130 240"/>
+        <text class="cap" x="4" y="230">Hold your pet 3 s</text>
+        <text class="capsoft" x="4" y="248">goodbye (careful!)</text>
+
+        <path class="lead" d="M222 262 L130 300"/>
+        <text class="cap" x="4" y="296">Poop!</text>
+        <text class="capsoft" x="4" y="314">give a bath</text>
+
+        <!-- callouts right -->
+        <path class="lead" d="M380 73 L430 62"/>
+        <text class="cap" x="432" y="58">Four bars</text>
+        <text class="capsoft" x="432" y="76">keep them full!</text>
+
+        <path class="lead" d="M374 170 L430 146"/>
+        <text class="cap" x="432" y="142">Swipe up</text>
+        <text class="capsoft" x="432" y="160">stats, name,</text>
+        <text class="capsoft" x="432" y="176">medals</text>
+
+        <path class="lead" d="M322 206 L430 226"/>
+        <text class="cap" x="432" y="230">Tap your pet</text>
+        <text class="capsoft" x="432" y="248">to pet it</text>
+
+        <!-- button labels -->
+        <text class="cap" x="208" y="396" text-anchor="middle">Feed</text>
+        <text class="cap" x="256" y="418" text-anchor="middle">Play</text>
+        <text class="cap" x="304" y="418" text-anchor="middle">Light</text>
+        <text class="cap" x="352" y="396" text-anchor="middle">Bath</text>
+        <path class="lead" d="M208 324 V380 M256 330 V402 M304 330 V402 M352 324 V380"/>
+      </svg>
+
+      <div class="btns">
+        <div><b>Feed</b>Berries fill it up. Candy is yummy but fattening.</div>
+        <div><b>Play</b>A ball game. It tires your pet.</div>
+        <div><b>Light</b>Bedtime. Tap again to wake it.</div>
+        <div><b>Bath</b>Cleans up the poop.</div>
+      </div>
+    </figure>
+
+    <div class="pwr">
+      <h2>The PWR button</h2>
+      <div class="row">
+        <div class="key">PWR<br>tap</div>
+        <p><b>Tap</b>: screen off or on. Tap to turn it on, too.</p>
+      </div>
+      <div class="row">
+        <div class="key hold">hold<br>4 s</div>
+        <p><b>Hold 4 seconds</b>: turn it off.</p>
+      </div>
+      <p class="small">A dark screen ignores touch, so tap PWR. You do not need BOOT to play.</p>
+
+      <div class="tip">
+        <h2>Save the battery</h2>
+        <p>Before you put it away:</p>
+        <ol>
+          <li>Tap <b>Light</b> to put your pet to bed.</li>
+          <li>Tap <b>PWR</b> to save the game.</li>
+          <li>Hold <b>PWR</b> 4 seconds to turn it off.</li>
+        </ol>
+        <p>Your pet still grows while it is off, but it cannot run away.</p>
+        <p class="small">On battery, it turns itself off after 10 minutes untouched. Charge it with the USB cable.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="band">
+  <div class="wrap cols">
+    <section>
+      <h2>Your first day</h2>
+      <ul>
+        <li>Pick your first buddy.</li>
+        <li>Swipe up and tap the name to rename it.</li>
+        <li>It grows one level every hour.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Happy pet hints</h2>
+      <ul>
+        <li>Keep all four bars up.</li>
+        <li>Poop? Bath time.</li>
+        <li>Tired? Bedtime.</li>
+        <li>Find its favorite berry.</li>
+        <li>Play every day for a streak.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>New Pokémon</h2>
+      <ul>
+        <li>A new egg comes when your pet says goodbye or you let it go.</li>
+        <li>A happy goodbye brings a better egg.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <p>Stuck? Look for a hint such as "tap: back".</p>
+    <p class="adult">Make it your own! The game code and this page are at <a href="https://github.com/marcj303/TamaPoke">github.com/marcj303/TamaPoke</a>.</p>
+  </div>
+</footer>
+
+</body>
+</html>
